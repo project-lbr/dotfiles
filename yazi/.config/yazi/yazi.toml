@@ -1,6 +1,11 @@
 [mgr]
 show_hidden = true
 
+# Newest first by modification time, directories on top
+sort_by        = "mtime"
+sort_reverse   = true
+sort_dir_first = true
+
 # Markdown opens in Obsidian (Enter); `o` opens anything in nvim (keymap.toml)
 [opener]
 obsidian = [
