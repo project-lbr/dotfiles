@@ -1,7 +1,11 @@
 .vscode/
+.directory
 *.bak
 *.pdf
 
 # State files written by the apps
 fish/.config/fish/fish_variables
 git/.config/git/gitk
+
+# Machine-specific settings
+fish/.config/fish/local.fish
