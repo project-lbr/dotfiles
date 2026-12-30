@@ -105,6 +105,8 @@ Pick only the packages you want – each one can be stowed on its own.
 
 `EDITOR` is set to `nvim`.
 
+Settings for one machine only go to `~/.config/fish/local.fish` (or `~/.zshrc.local` for zsh). Both are loaded if they exist and stay out of git.
+
 ## ⌨️ Keybindings
 
 **Kitty**
@@ -140,3 +142,9 @@ External add-ons used in this setup:
 * [AppGrid](https://appgrid.xarbit.dev/) – keyboard-driven application launcher used as the main pop-up panel.
 * [Kara](https://github.com/dhruv8sh/kara) – KDE window decoration theme.
 * [Plasma 6 Window Title Applet](https://github.com/dhruv8sh/plasma6-window-title-applet) – shows the active window title in the panel.
+
+---
+
+## 📄 License
+
+[MIT](LICENSE). The bundled Yazi plugins and flavor and the LazyVim starter in `nvim` keep their own licenses, included in their folders.
