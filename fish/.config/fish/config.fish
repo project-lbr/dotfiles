@@ -12,7 +12,7 @@ alias stui="shelly-tui"
 alias ls="eza --icons=always"
 alias ll="eza -la --icons --git"
 alias tree="eza --tree --icons"
-alias update='paru'
+alias update='shelly -U'
 alias vi='nvim'
 alias q='exit'
 alias off='poweroff'
@@ -25,9 +25,6 @@ alias zen='cd ~/zen-browser-css'
 
 # Environment variables
 set -gx EDITOR nvim
-
-# Use cat as pager <- Paru PKGBUILD 
-set -Ux PAGER cat
 
 # Delta (git diff) still needs a real pager for long diffs
 set -gx DELTA_PAGER "less -R"
@@ -46,7 +43,7 @@ function sudo_command_toggle
         # If the line is empty, load the last command from history
         set cmd $history[1]
     end
-    if string match -r '^sudo ' $cmd
+    if string match -qr '^sudo ' $cmd
         commandline -r (string replace -r '^sudo ' '' $cmd)
     else
         commandline -r "sudo $cmd"
@@ -64,7 +61,7 @@ function y
 end
 
 function s
-    set -l session (sesh list -t -c | fzf --height 40% --reverse --border-label ' Projdi projekty / sezení ' --border)
+    set -l session (sesh list -t -c | fzf --height 40% --reverse --border-label ' Browse projects / sessions ' --border)
     if test -n "$session"
         sesh connect $session
     end
