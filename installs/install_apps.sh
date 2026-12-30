@@ -22,7 +22,7 @@ fi
 if [ -f /etc/os-release ]; then
   . /etc/os-release
   if [ "$ID" = "cachyos" ] || grep -qi "cachyos" /etc/os-release; then
-    echo -e "${RED}This script is not working on CachyOS distribution. Please copy manually dotfiles or try to look for another dotfiles repository that is made for CachyOS, Thanks.${NC}"
+    echo -e "${RED}Error: This script does not support CachyOS, use install_apps_cachyos.sh instead.${NC}"
     exit 1
   fi
 fi
@@ -32,20 +32,19 @@ echo -e "${BLUE}Starting application installation...${NC}"
 # --- 3. PACKAGE LIST (Tuxmate) ---
 PKGS=(
   # Internet & Communication
-  "zen-browser-bin" "helium-browser-bin" "discord" "thunderbird" "tailscale"
-  "localsend-bin" "filezilla" "bitwarden" "obsidian"
-  "stoat-desktop-bin"
+  "discord" "thunderbird" "tailscale"
+  "filezilla" "bitwarden" "obsidian"
 
   # Media & Office
-  "vlc" "spotify" "onlyoffice-bin" "okular" "obs-studio" "droidcam" "freecad"
+  "vlc" "okular" "obs-studio" "freecad"
   "audacity"
 
   # Editors & Development
-  "visual-studio-code-bin" "neovim" "micro" "git" "git-delta" "lazygit" "antigravity"
+  "neovim" "micro" "git" "git-delta" "lazygit"
 
   # Terminal & Shell
   "kitty" "fish" "starship" "fastfetch" "btop" "yazi" "bat" "fzf"
-  "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "sesh-bin" "tmux"
+  "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "tmux"
 
   # Needed by the dotfiles (kitty font, yazi and tmux clipboard, LazyVim search)
   "ttf-jetbrains-mono-nerd" "wl-clipboard" "ripgrep"
@@ -54,22 +53,48 @@ PKGS=(
   "timeshift" "flameshot" "stow" "syncthing" "openssh"
 )
 
+# Packages from the AUR
+AUR_PKGS=(
+  "zen-browser-bin" "helium-browser-bin" "onlyoffice-bin" "antigravity"
+  "localsend-bin" "stoat-desktop-bin" "spotify" "droidcam"
+  "visual-studio-code-bin" "sesh-bin"
+)
+
+# Add the Seafoam Labs repository (https://repo.seafoam-labs.org/setup), the source of Shelly
+PACMAN_CONF="/etc/pacman.conf"
+SEAFOAM_KEY="BB62CD2725FD8E25558F900A84F94F672976872C"
+if ! grep -q '^\[seafoam-labs\]' "$PACMAN_CONF"; then
+  echo -e "${BLUE}Adding the seafoam-labs repository...${NC}"
+  sudo pacman-key --recv-keys "$SEAFOAM_KEY" --keyserver hkps://keyserver.ubuntu.com &&
+    sudo pacman-key --lsign-key "$SEAFOAM_KEY" ||
+    die "Could not import the Seafoam Labs signing key."
+  sudo cp "$PACMAN_CONF" "$PACMAN_CONF.bak" &&
+    printf '\n[seafoam-labs]\nSigLevel = Required DatabaseOptional\nServer = https://mirrors.seafoam-labs.org/seafoam-labs/$arch\n' |
+    sudo tee -a "$PACMAN_CONF" >/dev/null ||
+    die "Could not add the seafoam-labs repository."
+fi
+
 echo -e "${BLUE}Updating system...${NC}"
 sudo pacman -Syu --noconfirm || die "System update failed."
 
-# Automatic installation of paru if missing
-if ! command -v paru &>/dev/null; then
-  echo -e "${BLUE}'paru' was not found. Installing 'paru-bin' from AUR...${NC}"
-  sudo pacman -S --needed --noconfirm base-devel git || die "Could not install paru."
-  BUILD_DIR="$(mktemp -d)"
-  git clone https://aur.archlinux.org/paru-bin.git "$BUILD_DIR/paru-bin" &&
-    (cd "$BUILD_DIR/paru-bin" && makepkg -si --noconfirm) ||
-    die "Could not install paru."
-  rm -rf "$BUILD_DIR"
+# Shelly CLI, its terminal UI and Flatpak support
+if ! pacman -Q shelly-cli shelly-tui shelly-flatpak-backend &>/dev/null; then
+  echo -e "${BLUE}Installing Shelly...${NC}"
+  sudo pacman -S --noconfirm seafoam-labs/shelly-cli seafoam-labs/shelly-tui \
+    seafoam-labs/shelly-flatpak-backend || die "Could not install Shelly."
 fi
 
-echo -e "${BLUE}Installing packages using paru...${NC}"
-paru -S --needed --noconfirm "${PKGS[@]}" ||
+echo -e "${BLUE}Installing repository packages...${NC}"
+shelly install standard --needed --no-confirm base-devel "${PKGS[@]}" ||
   die "Some packages were not installed, see the output above."
+
+# Shelly asks to review each PKGBUILD and import PGP keys, so this part is interactive.
+# One package at a time, so a failed build does not stop the others.
+echo -e "${BLUE}Installing AUR packages (confirm the PKGBUILD reviews)...${NC}"
+FAILED=()
+for pkg in "${AUR_PKGS[@]}"; do
+  shelly install aur --needed "$pkg" || FAILED+=("$pkg")
+done
+[ "${#FAILED[@]}" -eq 0 ] || die "These AUR packages were not installed: ${FAILED[*]}"
 
 echo -e "${GREEN}Application installation completed!${NC}"
