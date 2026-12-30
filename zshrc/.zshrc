@@ -5,8 +5,7 @@ eval "$(zoxide init zsh)"
 #MY ALIASES
 alias ll='ls -l'
 alias la='ls -la'
-alias update='paru'
-alias z='zoxide'
+alias update='shelly -U'
 alias y='yazi'
 alias vi='nvim'
 alias q='exit'
