@@ -6,6 +6,11 @@ BLUE='\033[0;34m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+die() {
+  echo -e "${RED}Chyba: $1${NC}" >&2
+  exit 1
+}
+
 # Protection against running as root/sudo
 if [ "$EUID" -eq 0 ]; then
   echo -e "${RED}Chyba: Nespouštěj tento skript pod sudo nebo jako root!${NC}"
@@ -32,9 +37,9 @@ echo -e "${BLUE}Začínám instalaci aplikací na CachyOS...${NC}"
 
 # --- PACKAGE LIST (Optimized for CachyOS) ---
 PKGS=(
-  # Internet & Communication (Zen and LibreWolf straight from the CachyOS repo instead of AUR)
-  "zen-browser" "discord" "thunderbird" "tailscale"
-  "localsend-bin" "filezilla" "bitwarden" "obsidian" "librewolf"
+  # Internet & Communication (Zen and Helium come from the CachyOS repo, not AUR)
+  "zen-browser-bin" "helium-browser-bin" "discord" "thunderbird" "tailscale"
+  "localsend-bin" "filezilla" "bitwarden" "obsidian"
   "stoat-desktop-bin"
 
   # Media & Office
@@ -48,20 +53,24 @@ PKGS=(
   "kitty" "fish" "starship" "fastfetch" "btop" "yazi" "bat" "fzf"
   "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "sesh-bin" "tmux"
 
+  # Needed by the dotfiles (kitty font, yazi and tmux clipboard, LazyVim search)
+  "ttf-jetbrains-mono-nerd" "wl-clipboard" "ripgrep"
+
   # System Tools (CachyOS uses the native Btrfs Assistant instead of Timeshift)
   "btrfs-assistant" "flameshot" "stow" "syncthing" "openssh"
 )
 
 echo -e "${BLUE}Aktualizuji systém...${NC}"
-sudo pacman -Syu --noconfirm
+sudo pacman -Syu --noconfirm || die "Aktualizace systému selhala."
 
 # Install paru from the CachyOS repos (no need to build from AUR)
 if ! command -v paru &>/dev/null; then
   echo -e "${BLUE}'paru' nebyl nalezen. Instaluji ho z repozitáře CachyOS...${NC}"
-  sudo pacman -S --needed --noconfirm paru
+  sudo pacman -S --needed --noconfirm paru || die "Nepodařilo se nainstalovat paru."
 fi
 
 echo -e "${BLUE}Instaluji balíčky pomocí paru...${NC}"
-paru -S --needed --noconfirm "${PKGS[@]}"
+paru -S --needed --noconfirm "${PKGS[@]}" ||
+  die "Některé balíčky se nenainstalovaly, viz výpis výše."
 
 echo -e "${GREEN}Instalace aplikací na CachyOS dokončena!${NC}"

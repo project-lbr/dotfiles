@@ -6,6 +6,11 @@ BLUE='\033[0;34m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+die() {
+  echo -e "${RED}Error: $1${NC}" >&2
+  exit 1
+}
+
 # Protection against running as root/sudo
 if [ "$EUID" -eq 0 ]; then
   echo -e "${RED}Error: Do not run this script as sudo or root!${NC}"
@@ -27,8 +32,8 @@ echo -e "${BLUE}Starting application installation...${NC}"
 # --- 3. PACKAGE LIST (Tuxmate) ---
 PKGS=(
   # Internet & Communication
-  "zen-browser-bin" "discord" "thunderbird" "tailscale"
-  "localsend-bin" "filezilla" "bitwarden" "obsidian" "librewolf-bin"
+  "zen-browser-bin" "helium-browser-bin" "discord" "thunderbird" "tailscale"
+  "localsend-bin" "filezilla" "bitwarden" "obsidian"
   "stoat-desktop-bin"
 
   # Media & Office
@@ -42,25 +47,29 @@ PKGS=(
   "kitty" "fish" "starship" "fastfetch" "btop" "yazi" "bat" "fzf"
   "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "sesh-bin" "tmux"
 
+  # Needed by the dotfiles (kitty font, yazi and tmux clipboard, LazyVim search)
+  "ttf-jetbrains-mono-nerd" "wl-clipboard" "ripgrep"
+
   # System Tools
   "timeshift" "flameshot" "stow" "syncthing" "openssh"
 )
 
 echo -e "${BLUE}Updating system...${NC}"
-sudo pacman -Syu --noconfirm
+sudo pacman -Syu --noconfirm || die "System update failed."
 
 # Automatic installation of paru if missing
 if ! command -v paru &>/dev/null; then
   echo -e "${BLUE}'paru' was not found. Installing 'paru-bin' from AUR...${NC}"
-  sudo pacman -S --needed --noconfirm base-devel git
-  git clone https://aur.archlinux.org/paru-bin.git /tmp/paru-bin
-  cd /tmp/paru-bin
-  makepkg -si --noconfirm
-  cd - &>/dev/null
-  rm -rf /tmp/paru-bin
+  sudo pacman -S --needed --noconfirm base-devel git || die "Could not install paru."
+  BUILD_DIR="$(mktemp -d)"
+  git clone https://aur.archlinux.org/paru-bin.git "$BUILD_DIR/paru-bin" &&
+    (cd "$BUILD_DIR/paru-bin" && makepkg -si --noconfirm) ||
+    die "Could not install paru."
+  rm -rf "$BUILD_DIR"
 fi
 
 echo -e "${BLUE}Installing packages using paru...${NC}"
-paru -S --needed --noconfirm "${PKGS[@]}"
+paru -S --needed --noconfirm "${PKGS[@]}" ||
+  die "Some packages were not installed, see the output above."
 
 echo -e "${GREEN}Application installation completed!${NC}"
