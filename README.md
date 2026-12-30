@@ -41,15 +41,15 @@ Run the scripts as a normal user, not root – they ask for `sudo` when needed.
 
 ### 1. Install applications
 
-Both scripts update the system, install `paru` if missing and install the full package list (browsers, media, office, dev tools and terminal utilities).
+Both scripts add the [`seafoam-labs`](https://repo.seafoam-labs.org/setup) repository (and trust its signing key), update the system, install [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM) and use it to install the full package list (browsers, media, office, dev tools and terminal utilities). AUR packages come last and ask you to confirm each PKGBUILD.
 
-**Arch Linux / EndeavourOS** – builds `paru-bin` from the AUR, uses `timeshift` for snapshots:
+**Arch Linux / EndeavourOS** – takes the browsers from the AUR and uses `timeshift` for snapshots:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/project-lbr/dotfiles/main/installs/install_apps.sh)"
 ```
 
-**CachyOS** – takes `paru`, `zen-browser-bin` and `helium-browser-bin` from the CachyOS repos and uses `btrfs-assistant` instead of `timeshift`:
+**CachyOS** – takes `zen-browser-bin` and `helium-browser-bin` from the CachyOS repos and uses `btrfs-assistant` instead of `timeshift`:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/project-lbr/dotfiles/main/installs/install_apps_cachyos.sh)"
@@ -78,7 +78,7 @@ This script:
 
 ```bash
 sudo pacman -S git stow fish kitty starship fastfetch btop yazi lazygit zoxide eza fzf tmux neovim git-delta ripgrep wl-clipboard ttf-jetbrains-mono-nerd
-paru -S sesh-bin
+shelly install aur sesh-bin  # needs Shelly, or use any AUR helper
 
 git clone https://github.com/project-lbr/dotfiles.git ~/dotfiles
 cd ~/dotfiles
@@ -98,7 +98,8 @@ Pick only the packages you want – each one can be stowed on its own.
 | `y` | Open Yazi; on exit the shell stays in the last visited directory |
 | `s` | Pick a tmux session / project with `sesh` + `fzf` |
 | `lg`, `ff`, `vi` | `lazygit`, `fastfetch`, `nvim` |
-| `update` | `paru` |
+| `update` | `shelly -U` – upgrades repo, AUR, Flatpak and AppImage packages |
+| `stui` | `shelly-tui` |
 | `dot` | `cd ~/dotfiles` |
 | `Alt+S` | Toggle `sudo` at the start of the command line (or on the last command) |
 
