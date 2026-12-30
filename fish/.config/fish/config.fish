@@ -20,8 +20,6 @@ alias cl='clear'
 alias ff='fastfetch'
 alias dot='cd ~/dotfiles'
 alias lg='lazygit'
-alias rvk="cd ~/RVK/Pedagogick-portfolium-Bc-Mgr-"
-alias zen='cd ~/zen-browser-css'
 
 # Environment variables
 set -gx EDITOR nvim
@@ -65,4 +63,9 @@ function s
     if test -n "$session"
         sesh connect $session
     end
+end
+
+# Machine-specific settings, not tracked in git
+if test -f $__fish_config_dir/local.fish
+    source $__fish_config_dir/local.fish
 end
