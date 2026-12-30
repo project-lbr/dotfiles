@@ -36,7 +36,7 @@ PKGS=(
   "filezilla" "bitwarden" "obsidian"
 
   # Media & Office
-  "vlc" "okular" "obs-studio" "freecad"
+  "vlc" "obs-studio" "freecad"
   "audacity"
 
   # Editors & Development
@@ -55,9 +55,10 @@ PKGS=(
 
 # Packages from the AUR
 AUR_PKGS=(
-  "zen-browser-bin" "helium-browser-bin" "onlyoffice-bin" "antigravity"
+  "zen-browser-bin" "helium-browser-bin" "antigravity"
   "localsend-bin" "stoat-desktop-bin" "spotify" "droidcam"
   "visual-studio-code-bin" "sesh-bin"
+  "wordcraft-bin" "gridcraft-bin" "deckcraft-bin" "pdfcraft-bin"
 )
 
 # Add the Seafoam Labs repository (https://repo.seafoam-labs.org/setup), the source of Shelly
