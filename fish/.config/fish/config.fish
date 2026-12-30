@@ -8,6 +8,7 @@ starship init fish | source
 zoxide init fish | source
 
 # --- MY ALIASES ---
+alias stui="shelly-tui"
 alias ls="eza --icons=always"
 alias ll="eza -la --icons --git"
 alias tree="eza --tree --icons"
