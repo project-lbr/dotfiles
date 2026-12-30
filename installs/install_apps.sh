@@ -44,7 +44,7 @@ PKGS=(
 
   # Terminal & Shell
   "kitty" "fish" "starship" "fastfetch" "btop" "yazi" "bat" "fzf"
-  "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "tmux"
+  "zoxide" "tealdeer" "curl" "fd" "ncdu" "eza" "tmux" "isd"
 
   # Needed by the dotfiles (kitty font, yazi and tmux clipboard, LazyVim search)
   "ttf-jetbrains-mono-nerd" "wl-clipboard" "ripgrep"
