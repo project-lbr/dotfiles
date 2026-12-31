@@ -6,6 +6,7 @@
 # State files written by the apps
 fish/.config/fish/fish_variables
 git/.config/git/gitk
+kitty/.config/kitty/resize-window.json*
 
 # Machine-specific settings
 fish/.config/fish/local.fish
