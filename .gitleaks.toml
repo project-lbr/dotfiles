@@ -1,0 +1,9 @@
+title = "dotfiles"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public fingerprint of the Seafoam Labs signing key"
+regexTarget = "secret"
+regexes = ['''^BB62CD2725FD8E25558F900A84F94F672976872C$''']
